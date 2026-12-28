@@ -14,7 +14,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,narrow=()=>i
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw u;return r.json()});
 const[D,STYLES,shapes,OTHERS]=await Promise.all(["sayings.json","styles.json","shapes.json","others.json"].map(J));
 const P=new Map(D.places.map(p=>[p.id,p])),SAY=D.sayings,Q=D.quotes;for(const p of D.places)p.s=SAY.filter(s=>s.p===p.id);
-for(const{properties:o}of OTHERS.features)P.set(o.id,{id:o.id,name:o.n.replace(/^the /,""),the:/^the /.test(o.n),at:o.at,ll:o.at,b:o.b,s:[]});const isGap=id=>!!id&&!P.get(id).s.length;
+for(const{properties:o}of OTHERS.features)P.set(o.id,{id:o.id,name:o.n.replace(/^the /,""),the:/^the /.test(o.n),at:o.at,ll:o.at,b:o.b,tz:o.tz,s:[]});const isGap=id=>!!id&&!P.get(id).s.length;
 const THEMES=[...new Set(Q.map(q=>q.th))].sort(),RTL=new Set(["fa","ar"]);
 const bag=(list)=>{let b=[];return not=>{if(!b.length)b=list().slice().sort(()=>Math.random()-.5);let x=b.pop();if(x===not&&b.length)x=b.pop();return x}};
 const anySay=bag(()=>SAY),anyQ=bag(()=>Q);
@@ -69,7 +69,8 @@ ID:(x,y)=>x>=126.5?["Asia/Jayapura","in eastern Indonesia"]:x>=114.5?["Asia/Maka
 MX:(x,y)=>x<-114.7&&y>28?["America/Tijuana","in Baja California"]:x<-105.3&&y>21.5?["America/Mazatlan","in north-west Mexico"]:x>-89.3&&y<21.7&&y>17.8?["America/Cancun","in Quintana Roo"]:null,
 CL:(x,y)=>x<-100?["Pacific/Easter","on Easter Island"]:y<-49?["America/Punta_Arenas","in Magallanes"]:null,
 ES:(x,y)=>x<-12?["Atlantic/Canary","in the Canary Islands"]:null,
-PT:(x,y)=>x<-20?["Atlantic/Azores","in the Azores"]:null};
+PT:(x,y)=>x<-20?["Atlantic/Azores","in the Azores"]:null,
+"x-CA":(x,y)=>x<-120?["America/Vancouver","in western Canada"]:x<-110?["America/Edmonton","in Alberta"]:x<-101.5&&y<60?["America/Regina","in Saskatchewan"]:x<-89.5?["America/Winnipeg","in central Canada"]:x>-59.5&&y>46.5&&y<52?["America/St_Johns","in Newfoundland"]:x>-67&&y<50?["America/Halifax","in Atlantic Canada"]:null};
 // 28 Dec (JD): browsing sayings from anywhere, the sky and the time follow the saying on screen, not the viewer. Quotes stay under your own sky
 const herePl=()=>st.mode!=="say"?null:st.place?P.get(st.place):st.say?P.get(st.say.p):null;
 const here=()=>{const p=herePl();if(!p)return{ll:viewer.ll,tz:viewer.tz};const ll=spotOf(p);return{ll,tz:(ZT[p.id]?.(ll[0],ll[1])||[p.tz])[0]}};
@@ -94,7 +95,18 @@ const TZA={"Europe/London":["GMT","BST"],"Europe/Dublin":["GMT","IST"],"Europe/L
 "Australia/Perth":["AWST","AWST"],"Australia/Darwin":["ACST","ACST"],"Australia/Adelaide":["ACST","ACDT"],"Australia/Brisbane":["AEST","AEST"],"Australia/Sydney":["AEST","AEDT"],"Australia/Melbourne":["AEST","AEDT"],"Australia/Hobart":["AEST","AEDT"],
 "Pacific/Auckland":["NZST","NZDT"],"Pacific/Honolulu":["HST","HST"],"America/Anchorage":["AKST","AKDT"],"America/Los_Angeles":["PST","PDT"],"America/Tijuana":["PST","PDT"],"America/Phoenix":["MST","MST"],"America/Mazatlan":["MST","MST"],
 "America/Denver":["MST","MDT"],"America/Chicago":["CST","CDT"],"America/Mexico_City":["CST","CST"],"America/New_York":["EST","EDT"],"America/Cancun":["EST","EST"],"America/Bogota":["COT","COT"],"America/Lima":["PET","PET"],
-"America/Santiago":["CLT","CLST"],"Pacific/Easter":["EAST","EASST"],"America/Argentina/Buenos_Aires":["ART","ART"],"America/Sao_Paulo":["BRT","BRT"],"America/Manaus":["AMT","AMT"],"America/Rio_Branco":["ACT","ACT"]};
+"America/Santiago":["CLT","CLST"],"Pacific/Easter":["EAST","EASST"],"America/Argentina/Buenos_Aires":["ART","ART"],"America/Sao_Paulo":["BRT","BRT"],"America/Manaus":["AMT","AMT"],"America/Rio_Branco":["ACT","ACT"],
+"America/Vancouver":["PST","PDT"],"America/Edmonton":["MST","MDT"],"America/Regina":["CST","CST"],"America/Winnipeg":["CST","CDT"],"America/Toronto":["EST","EDT"],"America/Halifax":["AST","ADT"],"America/St_Johns":["NST","NDT"],
+"Africa/Addis_Ababa":["EAT","EAT"],"Africa/Kampala":["EAT","EAT"],"Africa/Dar_es_Salaam":["EAT","EAT"],"Africa/Mogadishu":["EAT","EAT"],"Africa/Djibouti":["EAT","EAT"],"Africa/Asmara":["EAT","EAT"],
+"Africa/Harare":["CAT","CAT"],"Africa/Lusaka":["CAT","CAT"],"Africa/Maputo":["CAT","CAT"],"Africa/Gaborone":["CAT","CAT"],"Africa/Kigali":["CAT","CAT"],"Africa/Blantyre":["CAT","CAT"],"Africa/Windhoek":["CAT","CAT"],"Africa/Khartoum":["CAT","CAT"],"Africa/Juba":["CAT","CAT"],
+"Africa/Kinshasa":["WAT","WAT"],"Africa/Niamey":["WAT","WAT"],"Africa/Ndjamena":["WAT","WAT"],"Africa/Douala":["WAT","WAT"],"Africa/Luanda":["WAT","WAT"],"Africa/Libreville":["WAT","WAT"],"Africa/Bangui":["WAT","WAT"],"Africa/Brazzaville":["WAT","WAT"],"Africa/Porto-Novo":["WAT","WAT"],"Africa/Malabo":["WAT","WAT"],
+"Africa/Accra":["GMT","GMT"],"Africa/Dakar":["GMT","GMT"],"Africa/Abidjan":["GMT","GMT"],"Africa/Bamako":["GMT","GMT"],"Africa/Conakry":["GMT","GMT"],"Africa/Freetown":["GMT","GMT"],"Africa/Monrovia":["GMT","GMT"],"Africa/Ouagadougou":["GMT","GMT"],"Africa/Nouakchott":["GMT","GMT"],"Africa/Lome":["GMT","GMT"],"Africa/Banjul":["GMT","GMT"],"Africa/Bissau":["GMT","GMT"],
+"Africa/Tripoli":["EET","EET"],"Africa/Algiers":["CET","CET"],"Africa/Tunis":["CET","CET"],"Asia/Karachi":["PKT","PKT"],"Asia/Kathmandu":["NPT","NPT"],"Asia/Colombo":["SLST","SLST"],"Asia/Yangon":["MMT","MMT"],"Asia/Phnom_Penh":["ICT","ICT"],"Asia/Vientiane":["ICT","ICT"],
+"Asia/Singapore":["SGT","SGT"],"Asia/Hong_Kong":["HKT","HKT"],"Asia/Taipei":["CST","CST"],"Asia/Riyadh":["AST","AST"],"Asia/Baghdad":["AST","AST"],"Asia/Kuwait":["AST","AST"],"Asia/Qatar":["AST","AST"],"Asia/Bahrain":["AST","AST"],"Asia/Aden":["AST","AST"],
+"Asia/Dubai":["GST","GST"],"Asia/Muscat":["GST","GST"],"Asia/Kabul":["AFT","AFT"],"Asia/Jerusalem":["IST","IDT"],"Asia/Beirut":["EET","EEST"],"Asia/Tbilisi":["GET","GET"],"Asia/Yerevan":["AMT","AMT"],"Asia/Baku":["AZT","AZT"],"Asia/Tashkent":["UZT","UZT"],"Asia/Ulaanbaatar":["ULAT","ULAT"],
+"Europe/Kyiv":["EET","EEST"],"Europe/Helsinki":["EET","EEST"],"Europe/Bucharest":["EET","EEST"],"Europe/Sofia":["EET","EEST"],"Europe/Riga":["EET","EEST"],"Europe/Vilnius":["EET","EEST"],"Europe/Tallinn":["EET","EEST"],"Europe/Chisinau":["EET","EEST"],"Asia/Nicosia":["EET","EEST"],
+"Atlantic/Reykjavik":["GMT","GMT"],"America/Havana":["CST","CDT"],"America/Panama":["EST","EST"],"America/Caracas":["VET","VET"],"America/La_Paz":["BOT","BOT"],"America/Montevideo":["UYT","UYT"],"America/Guayaquil":["ECT","ECT"],"America/Guatemala":["CST","CST"],"America/Costa_Rica":["CST","CST"],
+"Pacific/Fiji":["FJT","FJT"],"Pacific/Port_Moresby":["PGT","PGT"]};
 function tzOff(tz,d){try{const v=new Intl.DateTimeFormat("en-GB",{timeZone:tz,timeZoneName:"longOffset"}).formatToParts(d).find(x=>x.type==="timeZoneName").value,m=v.match(/([+-])(\d\d):?(\d\d)?/);return m?(m[1]==="-"?-1:1)*(+m[2]*60+(+m[3]||0)):0}catch{return 0}}
 function tzName(tz,d){const t=TZA[tz];if(t){const y=d.getUTCFullYear(),lo=Math.min(tzOff(tz,new Date(Date.UTC(y,0,15))),tzOff(tz,new Date(Date.UTC(y,6,15))));return tzOff(tz,d)>lo?t[1]:t[0]}
  try{return new Intl.DateTimeFormat("en-GB",{timeZone:tz,timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||""}catch{return""}}

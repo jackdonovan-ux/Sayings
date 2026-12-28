@@ -173,8 +173,12 @@ dialog.glass>form,dialog.glass>div{padding:26px 28px;max-height:92svh;overflow:a
 @media(prefers-reduced-motion:reduce){#splash .sp-h,#splash .sp-s,#splash .sp-m{filter:none;transform:none}}
 
 /* 28 Dec 14:10 (JD): forms keep the frosted map behind, but the card itself is near solid so every label reads clearly */
-dialog.glass{--glass:rgba(250,248,252,.93)}
-body.dark dialog.glass{--glass:rgba(24,21,40,.92)}
+/* 14:21 (JD): forms take the saying card's own colour at each light (measured from the rendered card), near-solid */
+dialog.glass::before{background:rgba(231,240,246,.97)}
+body.dark dialog.glass::before{background:rgba(34,41,70,.97)}
+body.dark.night dialog.glass::before{background:rgba(20,19,29,.97)}
+/* with Reduce Transparency on (the card turns solid), the forms turn solid in the same colour */
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){body:not(.showglass) dialog.glass::before{background:rgb(255,253,248)}body.dark:not(.showglass) dialog.glass::before{background:rgb(20,19,28)}}
 dialog.glass input,dialog.glass textarea,dialog.glass select{background:color-mix(in srgb,currentColor 6%,transparent);border-color:color-mix(in srgb,currentColor 30%,transparent)}
 </style>
 </head>
