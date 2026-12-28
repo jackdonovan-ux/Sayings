@@ -59,15 +59,6 @@ function look(ll){const u=sunAt(ll),edge=u.am?SKY.dawn:SKY.dusk,e=u.e,sky=e<=0?m
  const map=e>0?"positron":e>-8?"fiord":"dark";return{sky:{...sky,m:PAL[map]},sun:u,map}}
 // preview only: hold the sun at a moment of the day, wherever is in view
 let hold="";const holdSun=()=>{if(!hold){shift=0;return}const ll=here().ll,base=Date.now();let best=null;for(let q=0;q<96;q++){shift=q/4;const u=sunAt(ll),d=hold==="noon"?-u.e:hold==="night"?u.e:(u.am===(hold==="dawn")?Math.abs(u.e+4):999);if(!best||d<best[0])best=[d,shift]}shift=best[1]};
-// 28 Dec (JD): browsing sayings from anywhere, the sky and the time follow the saying on screen, not the viewer. Quotes stay under your own sky
-const herePl=()=>st.mode!=="say"?null:st.place?P.get(st.place):st.say?P.get(st.say.p):null;
-const here=()=>{const p=herePl();return p?{ll:p.ll,tz:p.tz}:{ll:viewer.ll,tz:viewer.tz}};
-function setAccent(k){accent=k;const A=ACCENTS[k];for(const s of["positron","fiord","dark"]){PAL[s].cu=rgb(A[s][0]);PAL[s].cu2=rgb(A[s][1])}B.style.setProperty("--cu-day",A.positron[0]);B.style.setProperty("--cu-night",A.fiord[0]);if(typeof sprites==="function"&&typeof PAL!=="undefined")try{sprites(PAL.dark.cu)}catch{}}
-setAccent(accent);
-let L=look(here().ll),cur=L.sky,skyAnim=0;
-function relight(anim=true){if(CONFIG.preview)holdSun();const was=L.map;L=look(here().ll);const from=cur,to=L.sky,ms=was===L.map?1400:2600;let t0=0;cancelAnimationFrame(skyAnim);
- const step=n=>{t0||=n;const t=anim&&!reduce?clamp((n-t0)/ms,0,1):1,k=t*t*t*(t*(6*t-15)+10);cur=mixS(from,to,k);B.classList.toggle("dark",cur.m.d>.5);B.classList.toggle("night",L.map==="dark");tint();paintSky(performance.now());drawMarks();if(t<1)skyAnim=requestAnimationFrame(step)};step(performance.now());when()}
-
 /* 21 Dec: countries that span time zones. The time follows where you clicked, then the saying's region, then the country's main city. Lines are approximate state and zone borders. */
 const ZT={
 AU:(x,y)=>x<129?["Australia/Perth","in Western Australia"]:x<138&&y>-26?["Australia/Darwin","in the Northern Territory"]:x<141&&y<=-26?["Australia/Adelaide","in South Australia"]:y<-39.4?["Australia/Hobart","in Tasmania"]:y>-28.8||x<141?["Australia/Brisbane","in Queensland"]:y<-34-(x-141)*.3&&x<150.2?["Australia/Melbourne","in Victoria"]:["Australia/Sydney","in New South Wales"],
@@ -79,7 +70,18 @@ MX:(x,y)=>x<-114.7&&y>28?["America/Tijuana","in Baja California"]:x<-105.3&&y>21
 CL:(x,y)=>x<-100?["Pacific/Easter","on Easter Island"]:y<-49?["America/Punta_Arenas","in Magallanes"]:null,
 ES:(x,y)=>x<-12?["Atlantic/Canary","in the Canary Islands"]:null,
 PT:(x,y)=>x<-20?["Atlantic/Azores","in the Azores"]:null};
-function zoneOf(pl){const s=st.say,ll=st.clk?.id===pl.id?st.clk.ll:s&&s.p===pl.id&&s.rg&&s.ll?s.ll:pl.ll,z=ZT[pl.id]?.(ll[0],ll[1]);return z?{tz:z[0],lab:z[1]}:{tz:pl.tz,lab:"in "+the(pl)}}
+// 28 Dec (JD): browsing sayings from anywhere, the sky and the time follow the saying on screen, not the viewer. Quotes stay under your own sky
+const herePl=()=>st.mode!=="say"?null:st.place?P.get(st.place):st.say?P.get(st.say.p):null;
+const here=()=>{const p=herePl();if(!p)return{ll:viewer.ll,tz:viewer.tz};const ll=spotOf(p);return{ll,tz:(ZT[p.id]?.(ll[0],ll[1])||[p.tz])[0]}};
+function setAccent(k){accent=k;const A=ACCENTS[k];for(const s of["positron","fiord","dark"]){PAL[s].cu=rgb(A[s][0]);PAL[s].cu2=rgb(A[s][1])}B.style.setProperty("--cu-day",A.positron[0]);B.style.setProperty("--cu-night",A.fiord[0]);if(typeof sprites==="function"&&typeof PAL!=="undefined")try{sprites(PAL.dark.cu)}catch{}}
+setAccent(accent);
+let L=look(here().ll),cur=L.sky,skyAnim=0;
+function relight(anim=true){if(CONFIG.preview)holdSun();const was=L.map;L=look(here().ll);const from=cur,to=L.sky,ms=was===L.map?1400:2600;let t0=0;cancelAnimationFrame(skyAnim);
+ const step=n=>{t0||=n;const t=anim&&!reduce?clamp((n-t0)/ms,0,1):1,k=t*t*t*(t*(6*t-15)+10);cur=mixS(from,to,k);B.classList.toggle("dark",cur.m.d>.5);B.classList.toggle("night",L.map==="dark");tint();paintSky(performance.now());drawMarks();if(t<1)skyAnim=requestAnimationFrame(step)};step(performance.now());when()}
+
+// the spot a place's sky and clock are taken from: where you clicked in it, else the saying's region, else its main city
+function spotOf(pl){const s=st.say;return st.clk?.id===pl.id?st.clk.ll:s&&s.p===pl.id&&s.rg&&s.ll?s.ll:pl.ll}
+function zoneOf(pl){const ll=spotOf(pl),z=ZT[pl.id]?.(ll[0],ll[1]);return z?{tz:z[0],lab:z[1]}:{tz:pl.tz,lab:"in "+the(pl)}}
 
 // 28 Dec (JD): each time shows its local zone name (GMT/BST, JST…). [standard, summer]; Intl's own short name for any other zone
 const TZA={"Europe/London":["GMT","BST"],"Europe/Dublin":["GMT","IST"],"Europe/Lisbon":["WET","WEST"],"Atlantic/Canary":["WET","WEST"],"Atlantic/Azores":["AZOT","AZOST"],
@@ -362,7 +364,7 @@ map.keyboard.enable();map.on("load",()=>{splash?.ready();addProbe();tint();paint
 map.on("render",()=>{drawMarks();if(reduce)paintSky(0)});
 const tip=$("#tip");let hv=null;map.on("mousemove",e=>{const o=hit(e.point.x,e.point.y),f=map.getLayer("sh")?map.queryRenderedFeatures(e.point,{layers:["sh","oh"]})[0]:0,id=o?.p.id||f?.properties.id||null;if(id!==hv){if(hv&&map.getSource("shapes"))map.setFeatureState({source:srcOf(hv),id:hv},{hov:false});if(id)map.setFeatureState({source:srcOf(id),id},{hov:true});hv=id}map.getCanvas().style.cursor=id?"pointer":"grab";tip.hidden=!id;if(id){const p=P.get(id);tip.textContent=o?.s&&(st.place===id)?o.s.t:p.s.length?`${p.name} · ${p.s.length} sayings`:`${p.name} · nothing yet`;{const w=tip.offsetWidth/2+8;tip.style.left=clamp(e.point.x,w,Math.max(w,innerWidth-w))+"px"};tip.style.top=e.point.y+"px"}});
 map.getCanvas().addEventListener("mouseleave",()=>tip.hidden=true);
-map.on("click",e=>{const o=hit(e.point.x,e.point.y),f=map.queryRenderedFeatures(e.point,{layers:["sh","oh"]})[0];st.clk={id:o?.p.id||f?.properties.id,ll:[e.lngLat.lng,e.lngLat.lat]};if(o){if(st.place===o.p.id||o.w)st.dot=o.s;pickPlace(o.p.id,(st.place===o.p.id||o.w)&&o.s?o.s:undefined)}else if(f)pickPlace(f.properties.id)});
+map.on("click",e=>{const o=hit(e.point.x,e.point.y),f=map.queryRenderedFeatures(e.point,{layers:["sh","oh"]})[0];const was=st.clk?.ll;st.clk={id:o?.p.id||f?.properties.id,ll:[e.lngLat.lng,e.lngLat.lat]};if(st.clk.id&&st.clk.id===st.place){const z0=was?ZT[st.place]?.(was[0],was[1])?.[0]:null,z1=zoneOf(P.get(st.place)).tz;if(z0!==z1){relight();when()}}if(o){if(st.place===o.p.id||o.w)st.dot=o.s;pickPlace(o.p.id,(st.place===o.p.id||o.w)&&o.s?o.s:undefined)}else if(f)pickPlace(f.properties.id)});
 // pinch or scroll right out and the globe settles upright, back to sayings from anywhere
 let byHand=-1e9,rest;const hand=()=>{byHand=performance.now()},box=map.getCanvasContainer();box.addEventListener("wheel",hand,{passive:true});box.addEventListener("touchmove",e=>{if(e.touches.length>1)hand()},{passive:true});box.addEventListener("keydown",e=>{if(e.key==="-")hand()});
 map.on("moveend",()=>{clearTimeout(rest);rest=setTimeout(()=>{const c=map.getCenter(),to=worldCam([c.lng,c.lat],true);if(performance.now()-byHand>8000||map.isMoving()||map.getZoom()>floor(c.lat)+.12||!st.place&&Math.abs(map.getPitch()-to.pitch)<.5&&Math.abs(map.getPadding().bottom-to.padding.bottom)<1)return;if(st.place){st.place=null;sentence();card();paintSel();relight()}go(to,700)},160)});
