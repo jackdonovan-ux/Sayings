@@ -180,6 +180,13 @@ body.dark.night dialog.glass::before{background:rgba(20,19,29,.97)}
 /* with Reduce Transparency on (the card turns solid), the forms turn solid in the same colour */
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){body:not(.showglass) dialog.glass::before{background:rgb(255,253,248)}body.dark:not(.showglass) dialog.glass::before{background:rgb(20,19,28)}}
 dialog.glass input,dialog.glass textarea,dialog.glass select{background:color-mix(in srgb,currentColor 6%,transparent);border-color:color-mix(in srgb,currentColor 30%,transparent)}
+
+/* 28 Dec (JD): list view takes its place from the sentence; each saying gets a small globe button to see it on the map */
+.grp li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}
+.grp li .glb{width:40px;height:40px;display:grid;place-items:center;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 4%,transparent);color:inherit;cursor:pointer;align-self:start;transition:color .2s,border-color .2s,background .2s}
+.grp li .glb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.4}
+.grp li .glb:hover,.grp li .glb:focus-visible{color:var(--cu);border-color:color-mix(in srgb,var(--cu) 60%,transparent);background:color-mix(in srgb,var(--cu) 10%,transparent)}
+@media(max-width:760px){.grp li{grid-template-columns:minmax(0,1fr) 40px}.grp li>div:nth-child(2){grid-row:2;grid-column:1}.grp li .glb{grid-row:1;grid-column:2}}
 </style>
 </head>
 <body>
@@ -193,7 +200,7 @@ dialog.glass input,dialog.glass textarea,dialog.glass select{background:color-mi
 <button class="lnk addb glass" id="addb" type="button">Add a saying</button>
 <section class="card glass" id="card" aria-live="polite" aria-label="Saying"></section>
 <main id="list" tabindex="-1" aria-label="All sayings as a list">
- <form class="filters" id="filters" role="search"><label>Search<input id="fq" type="search" autocomplete="off" placeholder="A word, a meaning, a place"></label><label id="fpl">Place<select id="fp"></select></label><label id="fkl">Kind<select id="fk"><option value="">Both</option><option value="Idiom">Idioms</option><option value="Proverb">Proverbs</option></select></label></form>
+ <form class="filters" id="filters" role="search"><label>Search<input id="fq" type="search" autocomplete="off" placeholder="A word, a meaning, a place"></label><label id="fkl">Kind<select id="fk"><option value="">Both</option><option value="Idiom">Idioms</option><option value="Proverb">Proverbs</option></select></label></form>
  <p class="count" id="count" role="status"></p><ul class="jump" id="jump" aria-label="Jump to"></ul><div id="rows"></div>
 </main>
 <footer class="credit"><span id="attr">Map: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><span class="me"><a href="privacy.html">Privacy</a><span class="byline"> · By <a href="https://jackdonovan.co">Jack Donovan</a></span></span></footer>
