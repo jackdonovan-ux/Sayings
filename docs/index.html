@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sayings · The world, in its own words</title>
+<title>Sayings · Wander a world of wisdom and wit</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d4d9da'/%3E%3Cg fill='%236a2c70'%3E%3Ccircle cx='12' cy='11' r='2'/%3E%3Ccircle cx='17' cy='9' r='1.6'/%3E%3Ccircle cx='16' cy='14' r='2.4'/%3E%3Ccircle cx='10' cy='17' r='1.5'/%3E%3Ccircle cx='21' cy='15' r='1.6'/%3E%3Ccircle cx='19' cy='21' r='1.8'/%3E%3Ccircle cx='13' cy='22' r='1.4'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="description" content="Idioms and proverbs from around the world, written across the places they come from, on a globe that follows the sun. Find how they say it where you're from, and add your own.">
+<meta name="description" content="Wander a world of wisdom and wit. Explore the phrases that define local cultures, and share the ones that colour your days.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sayings">
 <meta property="og:url" content="https://sayings.world/">
-<meta property="og:title" content="Sayings · The world, in its own words">
-<meta property="og:description" content="Idioms and proverbs from around the world, written across the places they come from, on a globe that follows the sun. Find how they say it where you're from, and add your own.">
+<meta property="og:title" content="Sayings · Wander a world of wisdom and wit">
+<meta property="og:description" content="Wander a world of wisdom and wit. Explore the phrases that define local cultures, and share the ones that colour your days.">
 <meta property="og:image" content="https://sayings.world/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A globe at dusk covered in idioms and proverbs in many languages, beside the words: Sayings. The world, in its own words.">
+<meta property="og:image:alt" content="A globe at dusk covered in idioms and proverbs in many languages, beside the words: Sayings. Wander a world of wisdom and wit.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://sayings.world/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,13 +103,13 @@ dialog{border:0;border-radius:18px;padding:26px 28px;width:min(480px,calc(100vw 
 dialog h2{font:300 28px/1.15 var(--serif);margin:0 0 4px}dialog p{margin:0 0 16px;font-size:14.5px}dialog label{display:grid;gap:6px;font-size:14.5px;margin:0 0 14px}dialog summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14.5px;list-style:none}dialog summary::-webkit-details-marker{display:none}dialog summary::before{content:"";width:.42em;height:.42em;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(-45deg);transition:transform .2s;margin-left:2px}dialog details[open] summary::before{transform:rotate(45deg)}dialog summary:hover{color:var(--cu)}
 .hp{position:absolute;left:-9999px}.err{color:#9b2416}
 /* phones on their side: a slim card beside the globe */
-@media(max-height:500px){body:not(.quote) .card{width:min(290px,34vw);padding:14px 16px;bottom:34px;max-height:calc(100svh - 110px);overflow:auto}body:not(.quote) .t{font-size:21px}body:not(.quote) dl{grid-template-columns:minmax(0,1fr);gap:0;margin-top:8px;font-size:14px}body:not(.quote) dd{margin-bottom:6px}body:not(.quote) .foot{margin-top:8px}}
+@media(max-height:500px){.credit{font-size:11px;bottom:8px}body:not(.quote) .card{width:min(290px,34vw);padding:14px 16px;bottom:44px;max-height:calc(100svh - 110px);overflow:auto}body:not(.quote) .t{font-size:21px}body:not(.quote) dl{grid-template-columns:minmax(0,1fr);gap:0;margin-top:8px;font-size:14px}body:not(.quote) dd{margin-bottom:6px}body:not(.quote) .foot{margin-top:8px}}
 @media(max-width:760px) and (min-height:501px){
  .bar::before{background:linear-gradient(var(--panel) 66%,transparent);inset:0 0 -34px}
  .bar{flex-wrap:wrap;gap:8px}h1{font-size:25px}.lead{flex:1 1 100%;order:2}.right{flex:1 1 100%;justify-content:space-between;flex-direction:row-reverse}
  .card{left:0;right:0;bottom:0;width:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}.quote .card{left:20px;right:20px;top:50%;bottom:auto;width:auto;transform:translateY(-50%);max-height:none;overflow:visible;border-radius:28px;padding:34px 24px 24px}
  .t{font-size:25px}dl{margin-top:12px}.foot{margin-top:14px}
- .credit{bottom:calc(var(--ch,300px) + 8px);left:20px;right:20px;font-size:11px}.credit .me{display:none}.quote .credit{bottom:12px}
+ .credit{bottom:calc(var(--ch,300px) + 8px);left:20px;right:20px;font-size:11px}.credit .me .by{display:none}.credit{gap:10px;flex-wrap:wrap}.quote .credit{bottom:12px}
  .filters label{flex:1 1 130px}
  .grp{grid-template-columns:minmax(0,1fr)}.grp h2{position:static}.grp li{grid-template-columns:minmax(0,1fr)}
 }
@@ -148,6 +148,15 @@ dialog label.tick{margin-top:-4px}dialog label.tick span{font-size:14px}
 dialog input[type=checkbox]{accent-color:var(--cu);width:16px;height:16px;flex:none}
 dialog p.fine a{color:inherit;text-underline-offset:2px}
 dialog p.fine{font-size:12.5px;opacity:.65;margin:-2px 0 14px}
+
+/* 28 Dec (JD): forms sit over a frosted map, in the same glass as the saying card; the inside scrolls, so the glass always covers it */
+dialog::backdrop{background:rgba(250,246,240,.22);-webkit-backdrop-filter:blur(10px) saturate(.9);backdrop-filter:blur(10px) saturate(.9)}
+body.dark dialog::backdrop{background:rgba(12,10,24,.34)}
+dialog.glass{padding:0;overflow:hidden;display:flex;flex-direction:column}
+dialog.glass>form,dialog.glass>div{padding:26px 28px;max-height:92svh;overflow:auto;box-sizing:border-box;overscroll-behavior:contain}
+/* the Add a saying button in the card's glass, so it stays readable over coastlines and words */
+.addb.glass{border-color:transparent;background:transparent;box-shadow:0 10px 26px -12px var(--shade)}
+.addb.glass::after{padding:1px}
 </style>
 </head>
 <body>
@@ -157,13 +166,13 @@ dialog p.fine{font-size:12.5px;opacity:.65;margin:-2px 0 14px}
 <canvas id="marks" aria-hidden="true"></canvas>
 <header class="bar"><div class="lead"><h1 id="sent">Sayings from around the world</h1><p class="when" id="when"></p></div>
  <div class="right"><div class="seg" id="lmode" role="group" aria-label="Show sayings as"><button id="lwords" aria-pressed="true" aria-label="Words" title="Words"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="15" fill="currentColor" stroke="none">Aa</text></svg></button><button id="ldots" aria-pressed="false" aria-label="Dots" title="Dots"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><circle cx="7" cy="9" r="1.05"/><circle cx="9.6" cy="7.4" r="1.05"/><circle cx="12.4" cy="6.6" r="1.05"/><circle cx="8.6" cy="11.6" r="1.05"/><circle cx="11.2" cy="9.8" r="1.05"/><circle cx="14" cy="9" r="1.05"/><circle cx="6.2" cy="12.8" r="1.05"/><circle cx="10" cy="14" r="1.05"/><circle cx="12.8" cy="12.3" r="1.05"/><circle cx="15.6" cy="11.6" r="1.05"/><circle cx="17.2" cy="9.6" r="1.05"/><circle cx="15.2" cy="7.2" r="1.05"/><circle cx="18.6" cy="13.2" r="0.85"/><circle cx="19.2" cy="15.8" r="0.75"/><circle cx="18.4" cy="18.2" r="0.65"/><circle cx="16.6" cy="19.6" r="0.55"/><circle cx="14.6" cy="20.2" r="0.45"/><circle cx="4.4" cy="10.2" r="0.60"/><circle cx="20.4" cy="7.6" r="0.55"/><circle cx="12.8" cy="17.4" r="0.60"/><circle cx="5.2" cy="15.8" r="0.50"/></svg></button></div><div class="seg" role="group" aria-label="View"><button id="vmap" aria-pressed="true" aria-label="Map" title="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5M12 3.5c-2.6 2.4-3.8 5.3-3.8 8.5s1.2 6.1 3.8 8.5"/></svg></button><button id="vlist" aria-pressed="false" aria-label="List" title="List"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.500h12M8.5 12h12M8.5 17.500h12M4 6.500h.01M4 12h.01M4 17.500h.01"/></svg></button></div></div></header>
-<button class="lnk addb" id="addb" type="button">Add a saying</button>
+<button class="lnk addb glass" id="addb" type="button">Add a saying</button>
 <section class="card glass" id="card" aria-live="polite" aria-label="Saying"></section>
 <main id="list" tabindex="-1" aria-label="All sayings as a list">
  <form class="filters" id="filters" role="search"><label>Search<input id="fq" type="search" autocomplete="off" placeholder="A word, a meaning, a place"></label><label id="fpl">Place<select id="fp"></select></label><label id="fkl">Kind<select id="fk"><option value="">Both</option><option value="Idiom">Idioms</option><option value="Proverb">Proverbs</option></select></label></form>
  <p class="count" id="count" role="status"></p><ul class="jump" id="jump" aria-label="Jump to"></ul><div id="rows"></div>
 </main>
-<footer class="credit"><span id="attr">Map: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><span class="me"><a href="privacy.html">Privacy</a> · By <a href="https://jackdonovan.co">Jack Donovan</a></span></footer>
+<footer class="credit"><span id="attr">Map: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><span class="me"><a href="privacy.html">Privacy</a><span class="by"> · By <a href="https://jackdonovan.co">Jack Donovan</a></span></span></footer>
 <div class="tip" id="tip" hidden></div><div class="menu" id="menu" hidden></div>
 <dialog class="glass" id="dlg" aria-labelledby="dh"><form id="sub" method="dialog" novalidate>
  <h2 id="dh">Add a saying</h2><p>Know one from home, or picked one up travelling? A person reads every one before it goes on the map.</p>

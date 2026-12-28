@@ -78,7 +78,23 @@ CL:(x,y)=>x<-100?["Pacific/Easter","on Easter Island"]:y<-49?["America/Punta_Are
 ES:(x,y)=>x<-12?["Atlantic/Canary","in the Canary Islands"]:null,
 PT:(x,y)=>x<-20?["Atlantic/Azores","in the Azores"]:null};
 function zoneOf(pl){const s=st.say,ll=st.clk?.id===pl.id?st.clk.ll:s&&s.p===pl.id&&s.rg&&s.ll?s.ll:pl.ll,z=ZT[pl.id]?.(ll[0],ll[1]);return z?{tz:z[0],lab:z[1]}:{tz:pl.tz,lab:"in "+the(pl)}}
-function when(){const h=here();if(!h.tz){$("#when").textContent="";return}try{const d=new Date(now()),f=(o)=>new Intl.DateTimeFormat("en-GB",{timeZone:h.tz,...o});const z=f({timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||"";const t=f({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d),pl=st.place&&st.mode==="say"&&P.get(st.place);if(pl){const z=zoneOf(pl),t2=new Intl.DateTimeFormat("en-GB",{timeZone:z.tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);$("#when").textContent=`${t2} ${z.lab}`;$("#when").title="Local time "+z.lab+(ZT[pl.id]?". Click elsewhere in the country for its other time zones.":"")}else{$("#when").textContent=`${t} where you are`;$("#when").title="Your local time"}}catch{}}
+
+// 28 Dec (JD): each time shows its local zone name (GMT/BST, JST…). [standard, summer]; Intl's own short name for any other zone
+const TZA={"Europe/London":["GMT","BST"],"Europe/Dublin":["GMT","IST"],"Europe/Lisbon":["WET","WEST"],"Atlantic/Canary":["WET","WEST"],"Atlantic/Azores":["AZOT","AZOST"],
+"Europe/Paris":["CET","CEST"],"Europe/Berlin":["CET","CEST"],"Europe/Madrid":["CET","CEST"],"Europe/Rome":["CET","CEST"],"Europe/Amsterdam":["CET","CEST"],"Europe/Stockholm":["CET","CEST"],"Europe/Warsaw":["CET","CEST"],
+"Europe/Athens":["EET","EEST"],"Africa/Cairo":["EET","EEST"],"Europe/Kaliningrad":["EET","EET"],"Europe/Istanbul":["TRT","TRT"],"Europe/Moscow":["MSK","MSK"],
+"Africa/Lagos":["WAT","WAT"],"Africa/Nairobi":["EAT","EAT"],"Africa/Johannesburg":["SAST","SAST"],"Asia/Tehran":["IRST","IRST"],"Asia/Kolkata":["IST","IST"],
+"Asia/Bangkok":["ICT","ICT"],"Asia/Ho_Chi_Minh":["ICT","ICT"],"Asia/Jakarta":["WIB","WIB"],"Asia/Makassar":["WITA","WITA"],"Asia/Jayapura":["WIT","WIT"],"Asia/Kuala_Lumpur":["MYT","MYT"],"Asia/Manila":["PHT","PHT"],
+"Asia/Shanghai":["CST","CST"],"Asia/Seoul":["KST","KST"],"Asia/Tokyo":["JST","JST"],"Asia/Yekaterinburg":["YEKT","YEKT"],"Asia/Omsk":["OMST","OMST"],"Asia/Krasnoyarsk":["KRAT","KRAT"],"Asia/Irkutsk":["IRKT","IRKT"],
+"Asia/Yakutsk":["YAKT","YAKT"],"Asia/Vladivostok":["VLAT","VLAT"],"Asia/Magadan":["MAGT","MAGT"],"Asia/Kamchatka":["PETT","PETT"],
+"Australia/Perth":["AWST","AWST"],"Australia/Darwin":["ACST","ACST"],"Australia/Adelaide":["ACST","ACDT"],"Australia/Brisbane":["AEST","AEST"],"Australia/Sydney":["AEST","AEDT"],"Australia/Melbourne":["AEST","AEDT"],"Australia/Hobart":["AEST","AEDT"],
+"Pacific/Auckland":["NZST","NZDT"],"Pacific/Honolulu":["HST","HST"],"America/Anchorage":["AKST","AKDT"],"America/Los_Angeles":["PST","PDT"],"America/Tijuana":["PST","PDT"],"America/Phoenix":["MST","MST"],"America/Mazatlan":["MST","MST"],
+"America/Denver":["MST","MDT"],"America/Chicago":["CST","CDT"],"America/Mexico_City":["CST","CST"],"America/New_York":["EST","EDT"],"America/Cancun":["EST","EST"],"America/Bogota":["COT","COT"],"America/Lima":["PET","PET"],
+"America/Santiago":["CLT","CLST"],"Pacific/Easter":["EAST","EASST"],"America/Argentina/Buenos_Aires":["ART","ART"],"America/Sao_Paulo":["BRT","BRT"],"America/Manaus":["AMT","AMT"],"America/Rio_Branco":["ACT","ACT"]};
+function tzOff(tz,d){try{const v=new Intl.DateTimeFormat("en-GB",{timeZone:tz,timeZoneName:"longOffset"}).formatToParts(d).find(x=>x.type==="timeZoneName").value,m=v.match(/([+-])(\d\d):?(\d\d)?/);return m?(m[1]==="-"?-1:1)*(+m[2]*60+(+m[3]||0)):0}catch{return 0}}
+function tzName(tz,d){const t=TZA[tz];if(t){const y=d.getUTCFullYear(),lo=Math.min(tzOff(tz,new Date(Date.UTC(y,0,15))),tzOff(tz,new Date(Date.UTC(y,6,15))));return tzOff(tz,d)>lo?t[1]:t[0]}
+ try{return new Intl.DateTimeFormat("en-GB",{timeZone:tz,timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||""}catch{return""}}
+function when(){const h=here();if(!h.tz){$("#when").textContent="";return}try{const d=new Date(now()),f=(o)=>new Intl.DateTimeFormat("en-GB",{timeZone:h.tz,...o});const z=f({timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||"";const t=f({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d),pl=st.place&&st.mode==="say"&&P.get(st.place);if(pl){const z=zoneOf(pl),t2=new Intl.DateTimeFormat("en-GB",{timeZone:z.tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);$("#when").textContent=`${t2} ${tzName(z.tz,d)} ${z.lab}`;$("#when").title="Local time "+z.lab+(ZT[pl.id]?". Click elsewhere in the country for its other time zones.":"")}else{$("#when").textContent=`${t} ${tzName(h.tz,d)} where you are`;$("#when").title="Your local time"}}catch{}}
 
 /* ---- sky: gradient and drifting cloud, at low resolution; grain sits on top at one device pixel ---- */
 const sc=$("#skyc"),sx=sc.getContext("2d");
@@ -219,22 +235,25 @@ const ARR=`<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.
 /* ---- hear it said. Uses the voices already on the visitor's device; no icon when there isn't a fitting one ---- */
 const SY=window.speechSynthesis,STRICT=new Set(["pt","zh","en"]),ODD=/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i,LATAM=new Set(["MX","AR","CL","CO","PE"]);let voices=[];
 // English (21 Dec, JD): only national sayings, and only in that country's own accent. Regional and dialect sayings get no voice rather than a wrong one
-function voiceFor(s){if(!voices.length||(s.l==="en"&&s.rg))return null;const L=s.l==="tl"?["tl","fil"]:[s.l],g=voices.map(v=>({v,p:v.lang.replace("_","-").split("-")})).filter(x=>L.includes(x.p[0].toLowerCase()));const score=x=>{const c=(x.p[x.p.length-1]||"").toUpperCase();let n=c===s.p?8:s.l==="es"&&LATAM.has(s.p)&&c!=="ES"?5:0;if(STRICT.has(s.l)&&c!==s.p)return-1;if(!ODD.test(x.v.name))n+=3;if(/premium|enhanced|natural|google|siri/i.test(x.v.name))n+=1;if(!ODD.test(x.v.name)&&x.v.localService!==false)n+=1;return n};
- let b=null,bs=-1;for(const x of g){const n=score(x);if(n>bs){bs=n;b=x.v}}return b}
+function voicesFor(s){if(!voices.length||(s.l==="en"&&s.rg))return[];const L=s.l==="tl"?["tl","fil"]:[s.l],g=voices.map(v=>({v,p:v.lang.replace("_","-").split("-")})).filter(x=>L.includes(x.p[0].toLowerCase()));const score=x=>{const c=(x.p[x.p.length-1]||"").toUpperCase();let n=c===s.p?8:s.l==="es"&&LATAM.has(s.p)&&c!=="ES"?5:0;if(STRICT.has(s.l)&&c!==s.p)return-1;if(!ODD.test(x.v.name))n+=3;if(/premium|enhanced|natural|google/i.test(x.v.name))n+=1;if(/siri/i.test(x.v.name))n-=4;if(!ODD.test(x.v.name)&&x.v.localService!==false)n+=1;return n};
+ return g.map(x=>({v:x.v,n:score(x)})).filter(x=>x.n>=0).sort((p,q)=>q.n-p.n).map(x=>x.v)}
+const voiceFor=s=>voicesFor(s)[0]||null;
 const langName=l=>{try{return new Intl.DisplayNames(["en"],{type:"language"}).of(l)}catch{return"its own language"}};
 const spk=s=>voiceFor(s)?`<button class="spk" type="button" data-a="hear" aria-label="Hear it in ${esc(langName(s.l+"-"+s.p))}" title="Hear it in ${esc(langName(s.l+"-"+s.p))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="w" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="w" d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></button>`:"";
 const hush=()=>{speaking=false;if(SY)SY.cancel()};
 function hear(b){const s=st.say;if(!s||!SY)return;if(b.classList.contains("on")){hush();b.classList.remove("on");return}hush();
  // Chrome on a Mac quietly falls back to its default English voice when handed a voice object from an older voice list,
  // so look the voice up again now, and always say which language and country the words are in
- voices=SY.getVoices();const v=voiceFor(s);if(!v)return;const fresh=voices.find(x=>x.voiceURI===v.voiceURI&&x.name===v.name)||v;
- // 21 Dec: some voices fail silently (Chrome's speech can get stuck paused, and network voices can drop). If nothing has
- // started after 1.6s, unstick the engine and try once more, on a voice stored on the device if there is one
- const L=s.l==="tl"?["tl","fil"]:[s.l],local=voices.find(x=>x!==fresh&&x.localService!==false&&L.includes(x.lang.replace("_","-").split("-")[0].toLowerCase()));
- const off=()=>{b.classList.remove("on");speaking=false};let ok=false,tries=0;
- const go=vc=>{tries++;const u=new SpeechSynthesisUtterance(s.t);u.voice=vc;u.lang=vc.lang.replace("_","-");u.rate=.85;u.onstart=()=>{ok=true;speaking=true};u.onend=off;u.onerror=e=>{if(!ok&&tries<2&&e.error!=="interrupted"&&e.error!=="canceled"){SY.cancel();go(local||vc)}else off()};window._u=u;SY.resume?.();SY.speak(u);
-  setTimeout(()=>{if(!ok&&b.classList.contains("on")&&tries<2){SY.cancel();SY.resume?.();setTimeout(()=>go(local||vc),60)}else if(!ok&&tries>=2&&!SY.speaking)off()},1600)};
- b.classList.add("on");setTimeout(()=>go(fresh),60)}
+ voices=SY.getVoices();const cands=voicesFor(s).slice(0,3);if(!cands.length)return;
+ // 28 Dec: some listed voices never speak (not downloaded, Siri voices, a network voice that drops), and the browser
+ // gives no error. Try the best voice; if nothing has started after 1.5s, try the next, and last of all let the device
+ // pick its own voice for that language
+ const lang=(cands[0].lang||s.l).replace("_","-"),tries=[...cands,null];let i=0,ok=false;
+ const off=()=>{b.classList.remove("on");speaking=false};
+ const go=()=>{if(i>=tries.length||!b.classList.contains("on")){off();return}const vc=tries[i++],u=new SpeechSynthesisUtterance(s.t);if(vc){u.voice=vc;u.lang=vc.lang.replace("_","-")}else u.lang=lang;u.rate=.85;
+  u.onstart=()=>{ok=true;speaking=true};u.onend=off;u.onerror=e=>{if(!ok&&e.error!=="interrupted"&&e.error!=="canceled"){SY.cancel();setTimeout(go,60)}else if(ok)off()};
+  window._u=u;SY.resume?.();SY.speak(u);setTimeout(()=>{if(!ok&&b.classList.contains("on")){SY.cancel();SY.resume?.();setTimeout(go,60)}},1500)};
+ b.classList.add("on");setTimeout(go,60)}
 if(SY){const load=()=>{const n=voices.length;voices=SY.getVoices();if(!n&&voices.length&&st.mode!=="quote"&&st.say&&!isGap(st.place)){const t=$("#card .said");if(t&&!t.querySelector(".spk"))t.insertAdjacentHTML("beforeend",spk(st.say))}};voices=SY.getVoices();SY.addEventListener?.("voiceschanged",load);setTimeout(load,900);addEventListener("pagehide",hush)}
 
 function card(){hush();queueMicrotask(when);if(st.say!==saidLast){saidLast=st.say;said=performance.now()}const c=$("#card");queueMicrotask(()=>document.documentElement.style.setProperty("--ch",c.offsetHeight+"px"));B.classList.toggle("quote",st.mode==="quote"&&st.view==="map");
@@ -300,6 +319,8 @@ $("#vmap").onclick=()=>setView("map");$("#vlist").onclick=()=>setView("list");$(
 function okMail(f,err){const m=f.querySelector("[name=email]"),u=f.querySelector("[name=updates]");if(m.value.trim()&&!m.checkValidity()){err.textContent="That email doesn't look quite right. Check it, or leave it blank.";err.hidden=false;m.focus();return false}if(u.checked&&!m.value.trim()){err.textContent="Add your email so we can send you updates, or untick the box.";err.hidden=false;m.focus();return false}return true}
 const dlg=$("#dlg");function openForm(id){$("#sub").hidden=false;$("#done").hidden=true;$("#s-err").hidden=true;if(id){$("#s-place").value=P.get(id).name;$("#s-where").value=""}else{$("#s-place").value="";$("#s-where").value=""}dlg.showModal();(id?$("#s-where"):$("#s-place")).focus()}
 $("#s-x").onclick=$("#d-x").onclick=()=>dlg.close();
+// 28 Dec (JD): clicking the map around a form closes it, like Close. Only a click that starts and ends outside the card counts, so dragging to select text doesn't
+for(const d of [$("#dlg"),$("#dlg2")]){let down=false;const out=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};d.addEventListener("pointerdown",e=>{down=e.target===d&&out(e)});d.addEventListener("click",e=>{if(down&&e.target===d&&out(e))d.close();down=false})}
 // "Heard it somewhere else?": someone says it where they're from too, or thinks we've put it in the wrong place. Read before anything changes
 const dlg2=$("#dlg2");let alsoS=null;
 function openAlso(sy){if(!sy)return;alsoS=sy;const p=P.get(sy.p),where=sy.rg?sy.rg+", "+p.name:the(p);const f=$("#alsof");f.reset();f.hidden=false;$("#a-done").hidden=true;$("#a-err").hidden=true;
