@@ -1,0 +1,7 @@
+{
+  "name": "sayings-build",
+  "private": true,
+  "description": "Rebuilds the Sayings site data in ../docs from ../data/all.json",
+  "scripts": { "build": "bash build.sh" },
+  "dependencies": { "d3-geo": "^3.1.2" }
+}
