@@ -59,7 +59,9 @@ function look(ll){const u=sunAt(ll),edge=u.am?SKY.dawn:SKY.dusk,e=u.e,sky=e<=0?m
  const map=e>0?"positron":e>-8?"fiord":"dark";return{sky:{...sky,m:PAL[map]},sun:u,map}}
 // preview only: hold the sun at a moment of the day, wherever is in view
 let hold="";const holdSun=()=>{if(!hold){shift=0;return}const ll=here().ll,base=Date.now();let best=null;for(let q=0;q<96;q++){shift=q/4;const u=sunAt(ll),d=hold==="noon"?-u.e:hold==="night"?u.e:(u.am===(hold==="dawn")?Math.abs(u.e+4):999);if(!best||d<best[0])best=[d,shift]}shift=best[1]};
-const here=()=>st.mode==="say"&&st.place?{ll:P.get(st.place).ll,tz:P.get(st.place).tz}:{ll:viewer.ll,tz:viewer.tz};
+// 28 Dec (JD): browsing sayings from anywhere, the sky and the time follow the saying on screen, not the viewer. Quotes stay under your own sky
+const herePl=()=>st.mode!=="say"?null:st.place?P.get(st.place):st.say?P.get(st.say.p):null;
+const here=()=>{const p=herePl();return p?{ll:p.ll,tz:p.tz}:{ll:viewer.ll,tz:viewer.tz}};
 function setAccent(k){accent=k;const A=ACCENTS[k];for(const s of["positron","fiord","dark"]){PAL[s].cu=rgb(A[s][0]);PAL[s].cu2=rgb(A[s][1])}B.style.setProperty("--cu-day",A.positron[0]);B.style.setProperty("--cu-night",A.fiord[0]);if(typeof sprites==="function"&&typeof PAL!=="undefined")try{sprites(PAL.dark.cu)}catch{}}
 setAccent(accent);
 let L=look(here().ll),cur=L.sky,skyAnim=0;
@@ -94,7 +96,7 @@ const TZA={"Europe/London":["GMT","BST"],"Europe/Dublin":["GMT","IST"],"Europe/L
 function tzOff(tz,d){try{const v=new Intl.DateTimeFormat("en-GB",{timeZone:tz,timeZoneName:"longOffset"}).formatToParts(d).find(x=>x.type==="timeZoneName").value,m=v.match(/([+-])(\d\d):?(\d\d)?/);return m?(m[1]==="-"?-1:1)*(+m[2]*60+(+m[3]||0)):0}catch{return 0}}
 function tzName(tz,d){const t=TZA[tz];if(t){const y=d.getUTCFullYear(),lo=Math.min(tzOff(tz,new Date(Date.UTC(y,0,15))),tzOff(tz,new Date(Date.UTC(y,6,15))));return tzOff(tz,d)>lo?t[1]:t[0]}
  try{return new Intl.DateTimeFormat("en-GB",{timeZone:tz,timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||""}catch{return""}}
-function when(){const h=here();if(!h.tz){$("#when").textContent="";return}try{const d=new Date(now()),f=(o)=>new Intl.DateTimeFormat("en-GB",{timeZone:h.tz,...o});const z=f({timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||"";const t=f({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d),pl=st.place&&st.mode==="say"&&P.get(st.place);if(pl){const z=zoneOf(pl),t2=new Intl.DateTimeFormat("en-GB",{timeZone:z.tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);$("#when").textContent=`${t2} ${tzName(z.tz,d)} ${z.lab}`;$("#when").title="Local time "+z.lab+(ZT[pl.id]?". Click elsewhere in the country for its other time zones.":"")}else{$("#when").textContent=`${t} ${tzName(h.tz,d)} where you are`;$("#when").title="Your local time"}}catch{}}
+function when(){const h=here();if(!h.tz){$("#when").textContent="";return}try{const d=new Date(now()),f=(o)=>new Intl.DateTimeFormat("en-GB",{timeZone:h.tz,...o});const z=f({timeZoneName:"short"}).formatToParts(d).find(x=>x.type==="timeZoneName")?.value||"";const t=f({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d),pl=herePl();if(pl){const z=zoneOf(pl),t2=new Intl.DateTimeFormat("en-GB",{timeZone:z.tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);$("#when").textContent=`${t2} ${tzName(z.tz,d)} ${z.lab}`;$("#when").title="Local time "+z.lab+(ZT[pl.id]?". Click elsewhere in the country for its other time zones.":"")}else{$("#when").textContent=`${t} ${tzName(h.tz,d)} where you are`;$("#when").title="Your local time"}}catch{}}
 
 /* ---- sky: gradient and drifting cloud, at low resolution; grain sits on top at one device pixel ---- */
 const sc=$("#skyc"),sx=sc.getContext("2d");
@@ -283,7 +285,7 @@ function step1(d){const turn=(l,x)=>l[(l.indexOf(x)+d+l.length)%l.length];
  if(st.mode==="quote"){const q=st.theme?turn(Q.filter(q=>q.th===st.theme),st.q):along("quote",st.q,anyQ,d);if(q){st.q=q;card()}return}
  if(isGap(st.place)){st.place=null;st.say=anySay(st.say);sentence();card();paintSel();relight();go(worldCam(P.get(st.say.p).at),1600);return}
  if(st.place){st.say=turn(P.get(st.place).s,st.say);card();drawMarks();return}
- const s=along("say",st.say,anySay,d);if(s){st.say=s;card();paintSel();go(worldCam(P.get(s.p).at),1600)}}
+ const s=along("say",st.say,anySay,d);if(s){const was=st.say&&st.say.p;st.say=s;card();paintSel();if(s.p!==was)relight();when();go(worldCam(P.get(s.p).at),1600)}}
 function act(a){if(a==="again")again();else if(a==="go")pickPlace(st.say.p,st.say);else if(a==="add")openForm(st.place||null);else if(a==="also")openAlso(st.say)}
 $("#card").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){b.dataset.a==="hear"?hear(b):act(b.dataset.a)}});
 // left and right arrows move through sayings wherever the focus is, unless it's somewhere that needs them
@@ -339,6 +341,24 @@ $("#sub").addEventListener("submit",async e=>{e.preventDefault();const f=e.targe
  const b=f.querySelector("[type=submit]");b.disabled=true;try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"}});if(!r.ok)throw 0;$("#donet").textContent=`“${$("#s-text").value.trim()}” is in the pile to read. If it checks out, it'll go on the map.`;{const q=$("#s-place").value.trim().toLowerCase().replace(/^the /,""),p=[...P.values()].find(p=>p.name.toLowerCase()===q);if(p)mine.add(p.id)}f.reset();f.hidden=true;$("#done").hidden=false;$("#done h2").focus()}catch{err.textContent="That didn't send. Your words are still here, so please try again in a moment.";err.hidden=false}b.disabled=false});
 
 if(CONFIG.preview&&!(window.top!==window&&innerWidth<760)){const w=document.createElement("div");w.className="prev";w.innerHTML=`<label>Light <select id="hold"><option value="">Right now</option><option value="dawn">Dawn</option><option value="noon">Midday</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>${matchMedia("(prefers-reduced-transparency:reduce)").matches?'<label>Glass <select id="gls"><option value="1">Show it</option><option value="">My device setting</option></select></label>':''}<label>Accent <select id="acc">${Object.entries(ACCENTS).filter(([k])=>k!=="copper").map(([k,a])=>`<option value="${k}"${k===accent?" selected":""}>${a.name}</option>`).join("")}</select></label><label>Borders <select id="brd"><option value="">Hide</option><option value="1">Show</option></select></label><label>New sayings <select id="exn"><option value="1">Example pulses</option><option value="">None yet</option></select></label>`;if(window.top===window)w.insertAdjacentHTML("beforeend",'<a class="tiny" href="compare.html">Desktop and phone side by side</a>');document.querySelector(".credit .me").before(w);w.querySelector("#hold").onchange=e=>{hold=e.target.value;relight()};B.classList.add("showglass");w.querySelector("#acc").onchange=e=>{setAccent(e.target.value);tinted="";relight();map&&map.triggerRepaint()};w.querySelector("#brd").onchange=e=>{BORD=!!e.target.value;setBorders()};w.querySelector("#exn").onchange=e=>{example=!!e.target.value;freshReset()};const gs=w.querySelector("#gls");if(gs)gs.onchange=e=>B.classList.toggle("showglass",!!e.target.value);}
+/* ---- splash (28 Dec, JD): "Sayings" and its line come out of the mist, hold, then dissolve while the world loads behind. Once a visit; tap or any key skips ---- */
+const splash=(()=>{const el=$("#splash");if(!el)return null;let seen=false;try{seen=!CONFIG.preview&&sessionStorage.sayingsSplash==="1";sessionStorage.sayingsSplash="1"}catch{}
+ if(seen||!B.isConnected){el.remove();return null}
+ const h=el.querySelector(".sp-h"),s=el.querySelector(".sp-s"),dm=document.getElementById("mist-d"),tb=document.getElementById("mist-t"),mist=!reduce;
+ if(mist){h.style.filter=s.style.filter="url(#mist)"}
+ let ready=false,skip=false,t0=performance.now(),tOut=null;const IN=1300,HOLD=900,OUT=1100,MAX=5200;
+ const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+ const set=(e,o,b,y)=>{e.style.opacity=o;e.style.transform=`translateY(${y}px)`;e.style.filter=(mist?"url(#mist) ":"")+`blur(${b}px)`};
+ const end=()=>el.remove();
+ const go=()=>{skip=true};el.addEventListener("click",go);addEventListener("keydown",go,{once:true});
+ const f=t=>{const e=t-t0;
+  if(tOut===null&&(skip||(e>IN+HOLD&&(ready||e>MAX))))tOut=t;
+  if(tOut===null){const p=ease(e/IN),q=ease((e-320)/IN);set(h,p,10*(1-p),14*(1-p));set(s,q,8*(1-q),10*(1-q));if(mist){dm.setAttribute("scale",(4+86*(1-p)).toFixed(1));tb.setAttribute("baseFrequency",`${(.011+.002*Math.sin(e/700)).toFixed(4)} ${(.026+.003*Math.cos(e/900)).toFixed(4)}`)}}
+  else{const k=Math.min(1,(t-tOut)/(skip&&e<IN?500:OUT)),p=ease(k);set(h,1-p,12*p,-12*p);set(s,1-ease(k*1.15),12*p,-8*p);if(mist)dm.setAttribute("scale",(4+120*p).toFixed(1));
+   el.style.background=`color-mix(in srgb,var(--glass) ${Math.round(100*(1-p))}%,transparent)`;const bl=(28*(1-p)).toFixed(1);el.style.backdropFilter=el.style.webkitBackdropFilter=`blur(${bl}px) saturate(1.2)`;if(k>=1){end();return}}
+  requestAnimationFrame(f)};
+ if(reduce){h.style.opacity=s.style.opacity=1;setTimeout(()=>{el.style.transition="opacity .6s";el.style.opacity=0;setTimeout(end,650)},1200);return{ready(){}}}
+ requestAnimationFrame(f);return{ready(){ready=true}}})();
 /* ---- start ---- */
 sentence();card();paintSky(0);when();B.classList.toggle("dark",cur.m.d>.5);B.classList.toggle("night",L.map==="dark");
 let want="map";try{want=localStorage.sayingsView||"map"}catch{}if(location.hash==="#list")want="list";if(location.hash==="#map")want="map";if(want==="list")setView("list",true);
@@ -347,7 +367,7 @@ await basemap();
 try{map=new maplibregl.Map({container:"map",style:styleFor(),...worldCam(P.get(st.say.p).at),attributionControl:false,minZoom:-2,maxZoom:7,transformConstrain:keepIn,maxPitch:65,dragRotate:true,canvasContextAttributes:{preserveDrawingBuffer:true,antialias:true},renderWorldCopies:false});map.jumpTo(worldCam(P.get(st.say.p).at))}
 catch(e){console.warn(e);setView("list",true);$("#vmap").disabled=true;return}
 window.sayings={map,st,setShift:h=>{shift=h;relight(false)},pickPlace,setView,setHold:(h,anim)=>{hold=h;relight(!!anim)}};
-map.keyboard.enable();map.on("load",()=>{addProbe();tint();paintSel();map.triggerRepaint();const t0=performance.now();const g=n=>{grow=reduce?1:1-Math.pow(1-clamp((n-t0)/1500,0,1),3);drawMarks();if(grow<1)requestAnimationFrame(g)};map.once("render",()=>requestAnimationFrame(g));ready=true});
+map.keyboard.enable();map.on("load",()=>{splash?.ready();addProbe();tint();paintSel();map.triggerRepaint();const t0=performance.now();const g=n=>{grow=reduce?1:1-Math.pow(1-clamp((n-t0)/1500,0,1),3);drawMarks();if(grow<1)requestAnimationFrame(g)};map.once("render",()=>requestAnimationFrame(g));ready=true});
 map.on("render",()=>{drawMarks();if(reduce)paintSky(0)});
 const tip=$("#tip");let hv=null;map.on("mousemove",e=>{const o=hit(e.point.x,e.point.y),f=map.getLayer("sh")?map.queryRenderedFeatures(e.point,{layers:["sh","oh"]})[0]:0,id=o?.p.id||f?.properties.id||null;if(id!==hv){if(hv&&map.getSource("shapes"))map.setFeatureState({source:srcOf(hv),id:hv},{hov:false});if(id)map.setFeatureState({source:srcOf(id),id},{hov:true});hv=id}map.getCanvas().style.cursor=id?"pointer":"grab";tip.hidden=!id;if(id){const p=P.get(id);tip.textContent=o?.s&&(st.place===id)?o.s.t:p.s.length?`${p.name} · ${p.s.length} sayings`:`${p.name} · nothing yet`;{const w=tip.offsetWidth/2+8;tip.style.left=clamp(e.point.x,w,Math.max(w,innerWidth-w))+"px"};tip.style.top=e.point.y+"px"}});
 map.getCanvas().addEventListener("mouseleave",()=>tip.hidden=true);
