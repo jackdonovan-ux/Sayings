@@ -109,7 +109,7 @@ dialog h2{font:300 28px/1.15 var(--serif);margin:0 0 4px}dialog p{margin:0 0 16p
  .bar{flex-wrap:wrap;gap:8px}h1{font-size:25px}.lead{flex:1 1 100%;order:2}.right{flex:1 1 100%;justify-content:space-between;flex-direction:row-reverse}
  .card{left:0;right:0;bottom:0;width:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}.quote .card{left:20px;right:20px;top:50%;bottom:auto;width:auto;transform:translateY(-50%);max-height:none;overflow:visible;border-radius:28px;padding:34px 24px 24px}
  .t{font-size:25px}dl{margin-top:12px}.foot{margin-top:14px}
- .credit{bottom:calc(var(--ch,300px) + 8px);left:20px;right:20px;font-size:11px}.credit .me .by{display:none}.credit{gap:10px;flex-wrap:wrap}.quote .credit{bottom:12px}
+ .credit{bottom:calc(var(--ch,300px) + 8px);left:20px;right:20px;font-size:11px}.credit .me .byline{display:none}.credit{gap:10px;flex-wrap:wrap}.quote .credit{bottom:12px}
  .filters label{flex:1 1 130px}
  .grp{grid-template-columns:minmax(0,1fr)}.grp h2{position:static}.grp li{grid-template-columns:minmax(0,1fr)}
 }
@@ -158,17 +158,23 @@ dialog.glass>form,dialog.glass>div{padding:26px 28px;max-height:92svh;overflow:a
 .addb.glass{border-color:transparent;background:transparent;box-shadow:0 10px 26px -12px var(--shade)}
 .addb.glass::after{padding:1px}
 
-/* 28 Dec (JD): a short splash. The name and line drift in out of mist, then dissolve as the world sharpens behind them */
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:auto;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.2);backdrop-filter:blur(28px) saturate(1.2);cursor:pointer}
-#splash[hidden]{display:none}
-#splash .sp-t{text-align:center;padding:0 24px}
-#splash .sp-h,#splash .sp-s{will-change:filter,opacity,transform;opacity:0;text-shadow:0 0 40px color-mix(in srgb,currentColor 30%,transparent)}
+/* 28 Dec (JD): a short splash, slowed and smoothed (14:00). Only opacity, transform and blur animate, each on its own layer, so it stays fluid */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.2);backdrop-filter:blur(28px) saturate(1.2);transition:opacity 2.2s cubic-bezier(.4,0,.2,1) .5s}
+#splash.sp-out{opacity:0;pointer-events:none}
+#splash .sp-m{position:absolute;left:50%;top:50%;width:min(1100px,150vw);height:min(560px,90vw);margin:calc(min(560px,90vw)/-2) 0 0 calc(min(1100px,150vw)/-2);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glass) 100%,#fff 30%),transparent);filter:blur(40px);opacity:0;transform:scale(.8);transition:opacity 2.4s ease,transform 5s ease}
+#splash.sp-in .sp-m{opacity:.9;transform:scale(1.08)}
+#splash .sp-t{position:relative;text-align:center;padding:0 24px}
+#splash .sp-h,#splash .sp-s{opacity:0;filter:blur(18px);transform:translateY(14px) scale(1.04);transition:opacity 2.2s cubic-bezier(.25,.1,.25,1),filter 2.4s cubic-bezier(.25,.1,.25,1),transform 2.6s cubic-bezier(.2,.7,.2,1);will-change:opacity,filter,transform}
+#splash .sp-s{transition-delay:.6s}
+#splash.sp-in .sp-h,#splash.sp-in .sp-s{opacity:1;filter:blur(0);transform:none}
+#splash.sp-out .sp-h,#splash.sp-out .sp-s{opacity:0;filter:blur(14px);transform:translateY(-10px) scale(1.02);transition-duration:1.6s;transition-delay:0s}
 #splash .sp-h{font:italic 300 clamp(68px,13vw,168px)/1 var(--serif);letter-spacing:-.02em}
 #splash .sp-s{margin-top:clamp(10px,1.6vw,20px);font:400 clamp(20px,2.6vw,34px)/1.2 var(--serif)}
+@media(prefers-reduced-motion:reduce){#splash .sp-h,#splash .sp-s,#splash .sp-m{filter:none;transform:none}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><filter id="mist" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence id="mist-t" type="fractalNoise" baseFrequency="0.011 0.026" numOctaves="3" seed="7" result="n"/><feDisplacementMap id="mist-d" in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="sp-t"><div class="sp-h">Sayings</div><div class="sp-s">Wander a world of wisdom and wit.</div></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-m"></div><div class="sp-t"><div class="sp-h">Sayings</div><div class="sp-s">Wander a world of wisdom and wit.</div></div></div>
 <a class="skip" href="#list" id="skip">Skip the map and read the list</a>
 <div id="sky" aria-hidden="true"><canvas id="skyc"></canvas><div class="grain" id="gl"></div><div class="grain" id="gd"></div></div>
 <div id="map" role="application" aria-label="Globe of sayings. Use the list view to read everything without the map."></div>
@@ -181,7 +187,7 @@ dialog.glass>form,dialog.glass>div{padding:26px 28px;max-height:92svh;overflow:a
  <form class="filters" id="filters" role="search"><label>Search<input id="fq" type="search" autocomplete="off" placeholder="A word, a meaning, a place"></label><label id="fpl">Place<select id="fp"></select></label><label id="fkl">Kind<select id="fk"><option value="">Both</option><option value="Idiom">Idioms</option><option value="Proverb">Proverbs</option></select></label></form>
  <p class="count" id="count" role="status"></p><ul class="jump" id="jump" aria-label="Jump to"></ul><div id="rows"></div>
 </main>
-<footer class="credit"><span id="attr">Map: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><span class="me"><a href="privacy.html">Privacy</a><span class="by"> · By <a href="https://jackdonovan.co">Jack Donovan</a></span></span></footer>
+<footer class="credit"><span id="attr">Map: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><span class="me"><a href="privacy.html">Privacy</a><span class="byline"> · By <a href="https://jackdonovan.co">Jack Donovan</a></span></span></footer>
 <div class="tip" id="tip" hidden></div><div class="menu" id="menu" hidden></div>
 <dialog class="glass" id="dlg" aria-labelledby="dh"><form id="sub" method="dialog" novalidate>
  <h2 id="dh">Add a saying</h2><p>Know one from home, or picked one up travelling? A person reads every one before it goes on the map.</p>

@@ -341,24 +341,15 @@ $("#sub").addEventListener("submit",async e=>{e.preventDefault();const f=e.targe
  const b=f.querySelector("[type=submit]");b.disabled=true;try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"}});if(!r.ok)throw 0;$("#donet").textContent=`“${$("#s-text").value.trim()}” is in the pile to read. If it checks out, it'll go on the map.`;{const q=$("#s-place").value.trim().toLowerCase().replace(/^the /,""),p=[...P.values()].find(p=>p.name.toLowerCase()===q);if(p)mine.add(p.id)}f.reset();f.hidden=true;$("#done").hidden=false;$("#done h2").focus()}catch{err.textContent="That didn't send. Your words are still here, so please try again in a moment.";err.hidden=false}b.disabled=false});
 
 if(CONFIG.preview&&!(window.top!==window&&innerWidth<760)){const w=document.createElement("div");w.className="prev";w.innerHTML=`<label>Light <select id="hold"><option value="">Right now</option><option value="dawn">Dawn</option><option value="noon">Midday</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>${matchMedia("(prefers-reduced-transparency:reduce)").matches?'<label>Glass <select id="gls"><option value="1">Show it</option><option value="">My device setting</option></select></label>':''}<label>Accent <select id="acc">${Object.entries(ACCENTS).filter(([k])=>k!=="copper").map(([k,a])=>`<option value="${k}"${k===accent?" selected":""}>${a.name}</option>`).join("")}</select></label><label>Borders <select id="brd"><option value="">Hide</option><option value="1">Show</option></select></label><label>New sayings <select id="exn"><option value="1">Example pulses</option><option value="">None yet</option></select></label>`;if(window.top===window)w.insertAdjacentHTML("beforeend",'<a class="tiny" href="compare.html">Desktop and phone side by side</a>');document.querySelector(".credit .me").before(w);w.querySelector("#hold").onchange=e=>{hold=e.target.value;relight()};B.classList.add("showglass");w.querySelector("#acc").onchange=e=>{setAccent(e.target.value);tinted="";relight();map&&map.triggerRepaint()};w.querySelector("#brd").onchange=e=>{BORD=!!e.target.value;setBorders()};w.querySelector("#exn").onchange=e=>{example=!!e.target.value;freshReset()};const gs=w.querySelector("#gls");if(gs)gs.onchange=e=>B.classList.toggle("showglass",!!e.target.value);}
-/* ---- splash (28 Dec, JD): "Sayings" and its line come out of the mist, hold, then dissolve while the world loads behind. Once a visit; tap or any key skips ---- */
+/* ---- splash (28 Dec, JD): "Sayings" and its line rise out of mist, hold, then dissolve while the world sharpens behind them. Once a visit; tap or any key skips ---- */
 const splash=(()=>{const el=$("#splash");if(!el)return null;let seen=false;try{seen=!CONFIG.preview&&sessionStorage.sayingsSplash==="1";sessionStorage.sayingsSplash="1"}catch{}
- if(seen||!B.isConnected){el.remove();return null}
- const h=el.querySelector(".sp-h"),s=el.querySelector(".sp-s"),dm=document.getElementById("mist-d"),tb=document.getElementById("mist-t"),mist=!reduce;
- if(mist){h.style.filter=s.style.filter="url(#mist)"}
- let ready=false,skip=false,t0=performance.now(),tOut=null;const IN=1300,HOLD=900,OUT=1100,MAX=5200;
- const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
- const set=(e,o,b,y)=>{e.style.opacity=o;e.style.transform=`translateY(${y}px)`;e.style.filter=(mist?"url(#mist) ":"")+`blur(${b}px)`};
- const end=()=>el.remove();
- const go=()=>{skip=true};el.addEventListener("click",go);addEventListener("keydown",go,{once:true});
- const f=t=>{const e=t-t0;
-  if(tOut===null&&(skip||(e>IN+HOLD&&(ready||e>MAX))))tOut=t;
-  if(tOut===null){const p=ease(e/IN),q=ease((e-320)/IN);set(h,p,10*(1-p),14*(1-p));set(s,q,8*(1-q),10*(1-q));if(mist){dm.setAttribute("scale",(4+86*(1-p)).toFixed(1));tb.setAttribute("baseFrequency",`${(.011+.002*Math.sin(e/700)).toFixed(4)} ${(.026+.003*Math.cos(e/900)).toFixed(4)}`)}}
-  else{const k=Math.min(1,(t-tOut)/(skip&&e<IN?500:OUT)),p=ease(k);set(h,1-p,12*p,-12*p);set(s,1-ease(k*1.15),12*p,-8*p);if(mist)dm.setAttribute("scale",(4+120*p).toFixed(1));
-   el.style.background=`color-mix(in srgb,var(--glass) ${Math.round(100*(1-p))}%,transparent)`;const bl=(28*(1-p)).toFixed(1);el.style.backdropFilter=el.style.webkitBackdropFilter=`blur(${bl}px) saturate(1.2)`;if(k>=1){end();return}}
-  requestAnimationFrame(f)};
- if(reduce){h.style.opacity=s.style.opacity=1;setTimeout(()=>{el.style.transition="opacity .6s";el.style.opacity=0;setTimeout(end,650)},1200);return{ready(){}}}
- requestAnimationFrame(f);return{ready(){ready=true}}})();
+ if(seen){el.remove();return null}
+ const IN=2800,HOLD=1300,MAX=7000,t0=performance.now();let ready=false,gone=false;
+ const leave=()=>{if(gone)return;gone=true;el.classList.add("sp-out");setTimeout(()=>el.remove(),2300)};
+ const check=()=>{const e=performance.now()-t0;if(e>=IN+HOLD&&(ready||e>=MAX))leave();else if(!gone)setTimeout(check,120)};
+ el.addEventListener("click",leave);addEventListener("keydown",leave,{once:true});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("sp-in")));setTimeout(check,IN+HOLD);
+ return{ready(){ready=true}}})();
 /* ---- start ---- */
 sentence();card();paintSky(0);when();B.classList.toggle("dark",cur.m.d>.5);B.classList.toggle("night",L.map==="dark");
 let want="map";try{want=localStorage.sayingsView||"map"}catch{}if(location.hash==="#list")want="list";if(location.hash==="#map")want="map";if(want==="list")setView("list",true);
